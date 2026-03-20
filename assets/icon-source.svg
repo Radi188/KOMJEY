@@ -1,0 +1,27 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1024" height="1024" fill="#18191F"/>
+
+  <!-- Outer border -->
+  <rect x="72" y="72" width="880" height="880" fill="none" stroke="#C8A96E" stroke-width="6" opacity="0.25"/>
+
+  <!-- Top gold rule -->
+  <rect x="310" y="218" width="404" height="10" fill="#C8A96E" opacity="0.55" rx="3"/>
+
+  <!-- K — left vertical bar -->
+  <rect x="306" y="272" width="96" height="480" fill="#C8A96E" rx="6"/>
+
+  <!-- K — upper diagonal arm -->
+  <!-- From junction (402, 512) going up-right to (714, 272) -->
+  <polygon points="402,472  714,260  752,308  440,520" fill="#C8A96E"/>
+
+  <!-- K — lower diagonal arm -->
+  <!-- From junction (402, 512) going down-right to (714, 752) -->
+  <polygon points="440,504  752,716  714,764  402,552" fill="#C8A96E"/>
+
+  <!-- Bottom gold rule -->
+  <rect x="310" y="796" width="296" height="7" fill="#C8A96E" opacity="0.38" rx="3"/>
+
+  <!-- Center junction dot (accent) -->
+  <circle cx="402" cy="512" r="10" fill="#18191F"/>
+</svg>

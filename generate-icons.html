@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KOMJEY — Icon Generator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0f1014;
+    color: #F2EDE6;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 40px 32px;
+    min-height: 100vh;
+  }
+  h1 { font-size: 11px; letter-spacing: 4px; color: #C8A96E; font-weight: 700; margin-bottom: 6px; }
+  p  { font-size: 12px; color: #58586A; margin-bottom: 36px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .card {
+    background: #1C1D25;
+    border: 1px solid #2C2D3A;
+    border-radius: 6px;
+    padding: 24px;
+  }
+  .card h2 { font-size: 9px; letter-spacing: 2.5px; color: #58586A; font-weight: 700; margin-bottom: 4px; }
+  .card .desc { font-size: 11px; color: #7C7C8E; margin-bottom: 16px; }
+  .preview {
+    display: flex; align-items: center; justify-content: center;
+    background: #12131A;
+    border-radius: 4px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  canvas { border-radius: 4px; }
+  .btn {
+    display: block; width: 100%;
+    background: #C8A96E;
+    color: #18191F;
+    border: none;
+    border-radius: 3px;
+    padding: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn:hover { background: #d4b87e; }
+  .instructions {
+    margin-top: 36px;
+    background: #1C1D25;
+    border: 1px solid #2C2D3A;
+    border-radius: 6px;
+    padding: 24px;
+  }
+  .instructions h3 { font-size: 9px; letter-spacing: 2.5px; color: #58586A; font-weight: 700; margin-bottom: 16px; }
+  .step { display: flex; gap: 14px; margin-bottom: 12px; align-items: flex-start; }
+  .num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #2C2D3A; color: #C8A96E;
+    font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step p { font-size: 12px; color: #7C7C8E; line-height: 1.6; margin: 0; padding-top: 2px; }
+  code { background: #12131A; padding: 2px 6px; border-radius: 3px; color: #C8A96E; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<h1>KOMJEY ICON GENERATOR</h1>
+<p>Click each button to download. Replace the files in your <code>assets/</code> folder.</p>
+
+<div class="grid">
+
+  <!-- App Icon 1024x1024 -->
+  <div class="card">
+    <h2>APP ICON</h2>
+    <div class="desc">icon.png — 1024 × 1024 · iOS + Android base</div>
+    <div class="preview"><canvas id="c-icon" width="180" height="180"></canvas></div>
+    <button class="btn" onclick="downloadIcon('icon', 1024)">↓ DOWNLOAD icon.png</button>
+  </div>
+
+  <!-- Splash Icon -->
+  <div class="card">
+    <h2>SPLASH SCREEN</h2>
+    <div class="desc">splash-icon.png — 1024 × 1024 · centered on dark bg</div>
+    <div class="preview"><canvas id="c-splash" width="180" height="180"></canvas></div>
+    <button class="btn" onclick="downloadSplash('splash-icon', 1024)">↓ DOWNLOAD splash-icon.png</button>
+  </div>
+
+  <!-- Android Foreground (transparent bg) -->
+  <div class="card">
+    <h2>ANDROID FOREGROUND</h2>
+    <div class="desc">android-icon-foreground.png — 1024 × 1024 · transparent bg</div>
+    <div class="preview" style="background:#E8F0FE"><canvas id="c-android" width="180" height="180"></canvas></div>
+    <button class="btn" onclick="downloadAndroidFg('android-icon-foreground', 1024)">↓ DOWNLOAD foreground.png</button>
+  </div>
+
+  <!-- Android Background -->
+  <div class="card">
+    <h2>ANDROID BACKGROUND</h2>
+    <div class="desc">android-icon-background.png — 1024 × 1024 · solid dark</div>
+    <div class="preview"><canvas id="c-android-bg" width="180" height="180"></canvas></div>
+    <button class="btn" onclick="downloadAndroidBg('android-icon-background', 1024)">↓ DOWNLOAD background.png</button>
+  </div>
+
+</div>
+
+<div class="instructions">
+  <h3>AFTER DOWNLOADING</h3>
+  <div class="step"><div class="num">1</div><p>Move all downloaded files into your <code>assets/</code> folder, replacing the existing ones.</p></div>
+  <div class="step"><div class="num">2</div><p>Run <code>eas build --platform ios --profile adhoc</code> — EAS will pick up the new icons automatically.</p></div>
+  <div class="step"><div class="num">3</div><p>For the Android adaptive icon, also replace <code>android-icon-monochrome.png</code> with the foreground PNG (same file is fine).</p></div>
+</div>
+
+<script>
+// ─── Core draw function ───────────────────────────────────────────────────────
+function drawKIcon(ctx, size, bgColor) {
+  const s = size / 1024;
+
+  // Background
+  if (bgColor) {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Outer border
+  ctx.save();
+  ctx.strokeStyle = '#C8A96E';
+  ctx.globalAlpha = 0.22;
+  ctx.lineWidth = 6 * s;
+  ctx.strokeRect(80 * s, 80 * s, 864 * s, 864 * s);
+  ctx.restore();
+
+  // Top rule
+  ctx.save();
+  ctx.fillStyle = '#C8A96E';
+  ctx.globalAlpha = 0.55;
+  roundRect(ctx, 310 * s, 218 * s, 404 * s, 10 * s, 3 * s);
+  ctx.fill();
+  ctx.restore();
+
+  // K — left vertical bar
+  ctx.fillStyle = '#C8A96E';
+  roundRect(ctx, 306 * s, 272 * s, 96 * s, 480 * s, 6 * s);
+  ctx.fill();
+
+  // K — upper diagonal arm
+  ctx.beginPath();
+  ctx.moveTo(402 * s, 472 * s);
+  ctx.lineTo(718 * s, 258 * s);
+  ctx.lineTo(756 * s, 308 * s);
+  ctx.lineTo(440 * s, 520 * s);
+  ctx.closePath();
+  ctx.fill();
+
+  // K — lower diagonal arm
+  ctx.beginPath();
+  ctx.moveTo(440 * s, 504 * s);
+  ctx.lineTo(756 * s, 718 * s);
+  ctx.lineTo(718 * s, 766 * s);
+  ctx.lineTo(402 * s, 552 * s);
+  ctx.closePath();
+  ctx.fill();
+
+  // Bottom rule
+  ctx.save();
+  ctx.fillStyle = '#C8A96E';
+  ctx.globalAlpha = 0.38;
+  roundRect(ctx, 310 * s, 800 * s, 296 * s, 7 * s, 3 * s);
+  ctx.fill();
+  ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// ─── Render previews ─────────────────────────────────────────────────────────
+function renderPreview(id, drawFn) {
+  const c = document.getElementById(id);
+  const ctx = c.getContext('2d');
+  drawFn(ctx, 180);
+}
+
+renderPreview('c-icon',       (ctx, sz) => drawKIcon(ctx, sz, '#18191F'));
+renderPreview('c-splash',     (ctx, sz) => drawSplash(ctx, sz));
+renderPreview('c-android',    (ctx, sz) => drawAndroidFg(ctx, sz));
+renderPreview('c-android-bg', (ctx, sz) => { ctx.fillStyle = '#18191F'; ctx.fillRect(0, 0, sz, sz); });
+
+function drawSplash(ctx, size) {
+  const s = size / 1024;
+  ctx.fillStyle = '#18191F';
+  ctx.fillRect(0, 0, size, size);
+  // Draw K centered and smaller (logo only, no border, more padding)
+  ctx.save();
+  ctx.translate(size * 0.5, size * 0.5);
+  ctx.scale(0.55, 0.55);
+  ctx.translate(-size * 0.5, -size * 0.5);
+  drawKIcon(ctx, size, null);
+  ctx.restore();
+}
+
+function drawAndroidFg(ctx, size) {
+  // Transparent bg, K mark in safe zone (~66% of image)
+  ctx.clearRect(0, 0, size, size);
+  ctx.save();
+  ctx.translate(size * 0.5, size * 0.5);
+  ctx.scale(0.58, 0.58);
+  ctx.translate(-size * 0.5, -size * 0.5);
+  drawKIcon(ctx, size, null);
+  ctx.restore();
+}
+
+// ─── Download helpers ─────────────────────────────────────────────────────────
+function makeCanvas(size, drawFn) {
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  drawFn(c.getContext('2d'), size);
+  return c;
+}
+
+function save(canvas, filename) {
+  const a = document.createElement('a');
+  a.download = filename;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+function downloadIcon(name, size) {
+  save(makeCanvas(size, (ctx, sz) => drawKIcon(ctx, sz, '#18191F')), name + '.png');
+}
+function downloadSplash(name, size) {
+  save(makeCanvas(size, drawSplash), name + '.png');
+}
+function downloadAndroidFg(name, size) {
+  save(makeCanvas(size, drawAndroidFg), name + '.png');
+}
+function downloadAndroidBg(name, size) {
+  save(makeCanvas(size, (ctx, sz) => { ctx.fillStyle = '#18191F'; ctx.fillRect(0, 0, sz, sz); }), name + '.png');
+}
+</script>
+
+</body>
+</html>
